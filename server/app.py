@@ -1,7 +1,7 @@
 from flask import request, jsonify, session
 from functools import wraps
 from config import create_app, db
-from models import User, Course
+from models import User, Course, Enrollment
 
 app = create_app()
 
@@ -95,6 +95,99 @@ def delete_course(id):
     db.session.delete(course)
     db.session.commit()
     return {"message": "Course deleted"}
+
+#Enrollments
+
+#Student enrolls
+
+@app.post("/enrollments")
+@login_required
+@role_required("student")
+def create_enrollment():
+    user_id = session["user_id"]
+    data = request.json or {}
+    course_id = data.get("course_id")
+
+    if not course_id:
+        return {"error": "course_id is required"}, 400
+
+    if Enrollment.query.filter_by(user_id=user_id, course_id=course_id).first():
+        return {"error": "Already enrolled"}, 400
+
+    enrollment = Enrollment(user_id=user_id, course_id=course_id, status="pending")
+    db.session.add(enrollment)
+    db.session.commit()
+
+    return {
+        "id": enrollment.id,
+        "user_id": enrollment.user_id,
+        "course_id": enrollment.course_id,
+        "status": enrollment.status
+    }, 201
+
+#Admin views pending enrollments
+
+@app.get("/enrollments")
+@login_required
+@role_required("admin")
+def get_pending_enrollments():
+    enrollments = Enrollment.query.filter_by(status="pending").all()
+    return jsonify([
+        {
+            "id": e.id,
+            "student_id": e.user_id,
+            "course_id": e.course_id,
+            "status": e.status
+        } for e in enrollments
+    ])
+
+#Admin approves/rejects enrollment
+
+@app.patch("/enrollments/<int:id>")
+@login_required
+@role_required("admin")
+def update_enrollment(id):
+    enrollment = Enrollment.query.get_or_404(id)
+    status = request.json.get("status")
+
+    if status not in ("approved", "rejected"):
+        return {"error": "Status must be approved or rejected"}, 400
+
+    enrollment.status = status
+    db.session.commit()
+    return {"message": "Enrollment updated", "status": status}
+
+#Student views their enrollments
+
+@app.get("/enrollments/me")
+@login_required
+@role_required("student")
+def my_enrollments():
+    user_id = session["user_id"]
+    enrollments = Enrollment.query.filter_by(user_id=user_id).all()
+
+    return jsonify([
+        {
+            "id": e.id,
+            "course_id": e.course_id,
+            "status": e.status,
+            "grade": e.grade
+        } for e in enrollments
+    ])
+
+#Student cancels enrollments
+
+@app.delete("/enrollments/<int:id>")
+@login_required
+@role_required("student")
+def cancel_enrollment(id):
+    enrollment = Enrollment.query.get_or_404(id)
+    if enrollment.user_id != session["user_id"]:
+        return {"error": "Forbidden"}, 403
+
+    db.session.delete(enrollment)
+    db.session.commit()
+    return {"message": "Enrollment cancelled"}
 
 if __name__ == "__main__":
     app.run(debug=True)
