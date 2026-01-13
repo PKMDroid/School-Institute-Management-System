@@ -1,3 +1,8 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/UserContext';
+import gradeService from '../../services/gradeService';
+// GradeForm.js - Form for teachers to input or update student grades
+export default
 function GradeForm({ enrollmentId, studentName, currentGrade, onSubmit, onCancel }) {
   const [grade, setGrade] = useState(currentGrade || '');
   const [error, setError] = useState('');
