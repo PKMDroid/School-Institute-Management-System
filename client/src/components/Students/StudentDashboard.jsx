@@ -5,6 +5,8 @@ import EnrolledCourses from './EnrolledCourses';
 import EnrollmentForm from './EnrollmentForm';
 import GradesView from './GradesView';
 import enrollmentService from '../../services/enrollmentService';
+import styles from '../../styles/components/Students/StudentDashboardStyles';
+
 // StudentDashboard.js - Main student view
 function StudentDashboard() {
   const { user } = useAuth();

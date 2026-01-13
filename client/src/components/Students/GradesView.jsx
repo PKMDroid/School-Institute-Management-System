@@ -1,4 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/UserContext';
+import gradeService from '../../services/gradeService';
+// GradesView.js - View for students to see their grades
+export default  
 function GradesView() {
   const { user, token } = useAuth();
   const [grades, setGrades] = useState([]);

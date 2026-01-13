@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/UserContext';
 import enrollmentService from '../../services/enrollmentService';
+import styles from '../../styles/components/Students/AvailableCoursesStyles';   
 // AvailableCourses.js - List of courses available for enrollment
 function AvailableCourses({ onEnroll }) {
   const { token } = useAuth();

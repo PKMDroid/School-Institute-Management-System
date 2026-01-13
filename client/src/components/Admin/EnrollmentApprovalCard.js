@@ -1,3 +1,5 @@
+import React, { useState, useEffect } from 'react';
+import styles from '../../styles/components/Admin/EnrollmentApprovalCardStyles';
 function EnrollmentApprovalCard({ enrollment, onApprove, onReject, loading }) {
   return (
     <div style={styles.card}>
@@ -29,3 +31,5 @@ function EnrollmentApprovalCard({ enrollment, onApprove, onReject, loading }) {
     </div>
   );
 }
+
+export default EnrollmentApprovalCard;

@@ -1,3 +1,8 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/UserContext';
+import courseService from '../../services/courseService';
+// TeacherCourseList.js - List of courses assigned to the teacher
+export default
 // TeacherCourseList.js
 function TeacherCourseList({ onSelectCourse }) {
   const { token } = useAuth();
