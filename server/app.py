@@ -45,7 +45,7 @@ def logout():
 
 @app.post("/courses")
 @login_required
-@role_required("Admin")
+@role_required("admin")
 def create_course():
     data = request.json
     if not data or "title" not in data or "department_id" not in data:
@@ -72,7 +72,7 @@ def get_courses():
 
 @app.patch("/courses/<int:id>")
 @login_required
-@role_required("Admin", "Teacher")
+@role_required("admin", "teacher")
 def update_course(id):
     course = Course.query.get_or_404(id)
     data = request.json
@@ -89,7 +89,7 @@ def update_course(id):
 
 @app.delete("/courses/<int:id>")
 @login_required
-@role_required("Admin")
+@role_required("admin")
 def delete_course(id):
     course = Course.query.get_or_404(id)
     db.session.delete(course)

@@ -7,14 +7,15 @@ with app.app_context():
     db.drop_all()
     db.create_all()
     
-    admin = User(username="admin123", role="Admin")
+    admin = User(username="admin123", role="admin")
     admin.set_password("adminpass")
-    
-    teacher = User(username="teacher123", role="Teacher")
+
+    teacher = User(username="teacher123", role="teacher")
     teacher.set_password("teacherpass")
-    
-    student = User(username="student123", role="Student")
+
+    student = User(username="student123", role="student")
     student.set_password("studentpass")
+
     
     eng = Department(name="Engineering")
     
