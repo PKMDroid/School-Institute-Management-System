@@ -1,4 +1,11 @@
-function EnrollmentRequests() {
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/UserContext';
+import enrollmentService from '../../services/enrollmentService';
+import EnrollmentApprovalCard from './EnrollmentApprovalCard';
+import styles from '../../styles/components/Admin/EnrollmentRequestsStyles';
+// EnrollmentRequests.js - Admin view for managing enrollment requests
+export default
+ function EnrollmentRequests() {
   const { token } = useAuth();
   const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(false);
