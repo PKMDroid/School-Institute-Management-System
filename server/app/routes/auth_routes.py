@@ -31,8 +31,7 @@ def login():
 @bp.get("/me")
 @require_auth
 def me():
-    # Since require_auth guarantees a valid user exists, we can re-fetch safely.
-    # (If you want to avoid re-querying, we can store user on flask.g inside middleware.)
+
     from flask_jwt_extended import get_jwt_identity
     user_id = get_jwt_identity()
     user = db.session.get(User, user_id)
