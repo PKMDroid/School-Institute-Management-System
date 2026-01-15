@@ -23,6 +23,13 @@ class User(db.Model):
         if not (5 <= len(username) <= 20):
             raise ValueError("Username must be 5-20 characters")
         return username
+    
+    @validates("role")
+    def validate_role(self, key, role):
+       if role not in ("admin", "teacher", "student"):
+        raise ValueError("Role must be admin, teacher, or student")
+       return role
+
 
 class Department(db.Model):
     __tablename__ = "departments"
