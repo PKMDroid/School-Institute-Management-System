@@ -1,3 +1,6 @@
+<<<<<<< HEAD
+node_modules/
+=======
 # Python
 __pycache__/
 *.pyc
@@ -15,3 +18,4 @@ instance/
 # OS
 .DS_Store
 
+>>>>>>> 98c835f4c3d4921cd95502480bae35f0a3bc3ed1
