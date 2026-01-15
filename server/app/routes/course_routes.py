@@ -1,62 +1,59 @@
 from flask import Blueprint, request, jsonify
-
-from app.middleware.auth_middleware import require_auth, require_roles
-from app.database import db
+from flask_jwt_extended import jwt_required
 from app.models.course import Course
+from app.database import db
+from app.utils.decorators import require_role
 
-bp = Blueprint("course_routes", __name__, url_prefix="/api/courses")
+bp = Blueprint("courses", __name__, url_prefix="/api/courses")
 
-
-@bp.get("/")
-@require_auth
-def get_courses():
-    courses = Course.query.all()
-    return jsonify([c.to_dict() for c in courses]), 200
-
-
-@bp.post("/")
-@require_roles("admin")
+@bp.post("")
+@jwt_required()
+@require_role("Admin")
 def create_course():
-    data = request.get_json(silent=True) or {}
-    if "title" not in data or "department_id" not in data:
-        return {"error": "Missing required fields"}, 400
-
-    course = Course(
-        title=data["title"],
-        description=data.get("description"),
-        department_id=data["department_id"],
-    )
+    data = request.json
+    if not data or "title" not in data or "department_id" not in data:
+        return jsonify({"error": "Missing required fields"}), 400
+    
+    course = Course(**data)
     db.session.add(course)
     db.session.commit()
-    return jsonify(course.to_dict()), 201
+    
+    return jsonify({"message": "Course created", "course": course.to_dict()}), 201
 
+@bp.get("")
+@jwt_required()
+def get_courses():
+    courses = Course.query.all()
+    return jsonify([course.to_dict() for course in courses])
+
+@bp.get("/<int:id>")
+@jwt_required()
+def get_course(id):
+    course = Course.query.get_or_404(id)
+    return jsonify(course.to_dict())
 
 @bp.patch("/<int:id>")
-@require_roles("admin", "teacher")
+@jwt_required()
+@require_role("Admin", "Teacher")
 def update_course(id):
     course = Course.query.get_or_404(id)
-    data = request.get_json(silent=True) or {}
+    data = request.json
+    
     if not data:
-        return {"error": "No data provided"}, 400
-
-    # Whitelist fields to avoid accidental/malicious mass-assignment.
-    allowed_fields = {"title", "description", "department_id"}
-    updates = {k: v for k, v in data.items() if k in allowed_fields}
-
-    if not updates:
-        return {"error": "No updatable fields provided"}, 400
-
-    for key, value in updates.items():
-        setattr(course, key, value)
-
+        return jsonify({"error": "No data provided"}), 400
+    
+    for key, value in data.items():
+        if hasattr(course, key):
+            setattr(course, key, value)
+    
     db.session.commit()
-    return jsonify(course.to_dict()), 200
-
+    return jsonify({"message": "Course updated", "course": course.to_dict()})
 
 @bp.delete("/<int:id>")
-@require_roles("admin")
+@jwt_required()
+@require_role("Admin")
 def delete_course(id):
     course = Course.query.get_or_404(id)
     db.session.delete(course)
     db.session.commit()
-    return {"message": "Course deleted"}, 200
+    return jsonify({"message": "Course deleted"})

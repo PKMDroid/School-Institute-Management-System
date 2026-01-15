@@ -2,7 +2,6 @@ import { useState } from "react";
 import "./App.css";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import EnrollmentRequests from "./components/Admin/EnrollmentRequests";
-import { EnrollmentRequests } from "./components/Admin/EnrollmentRequests";
 
 function App() {
   return (

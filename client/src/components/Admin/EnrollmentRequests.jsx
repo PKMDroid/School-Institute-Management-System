@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../context/UserContext';
+import { useAuth } from '../../context/AuthContext';
 import enrollmentService from '../../services/enrollmentService';
 import EnrollmentApprovalCard from './EnrollmentApprovalCard';
-import styles from '../../styles/components/Admin/EnrollmentRequestsStyles';
-// EnrollmentRequests.js - Admin view for managing enrollment requests
+//import styles from '../../styles/components/Admin/EnrollmentRequestsStyles';
+
 export default
  function EnrollmentRequests() {
   const { token } = useAuth();

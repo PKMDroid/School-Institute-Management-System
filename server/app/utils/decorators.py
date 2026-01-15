@@ -1,16 +1,17 @@
 from functools import wraps
-from flask_jwt_extended import verify_jwt_in_request, get_jwt
+from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
 from flask import jsonify
+from app.models.user import User
 
 def require_role(*roles):
     def decorator(f):
         @wraps(f)
         def wrapper(*args, **kwargs):
             verify_jwt_in_request()
-            claims = get_jwt()
-            user_role = claims.get("role")
+            user_id = get_jwt_identity()
+            user = User.query.get(user_id)
             
-            if user_role not in roles:
+            if not user or user.role not in roles:
                 return jsonify({"error": "Forbidden"}), 403
             
             return f(*args, **kwargs)
