@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from './UserContext';
 
+// AuthContext.js
 const AuthContext = React.createContext();
 
 export function AuthProvider({ children }) {

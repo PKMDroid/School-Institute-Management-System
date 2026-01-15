@@ -1,4 +1,3 @@
-// useFetch.js
 export function useFetch(url, token, dependencies = []) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -29,3 +28,4 @@ export function useFetch(url, token, dependencies = []) {
   const refetch = fetchData;
   return { data, loading, error, refetch };
 }
+export default useFetch;
