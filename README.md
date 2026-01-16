@@ -296,7 +296,7 @@ Database Upgrade
 
 Migrate from SQLite to PostgreSQL for production
 
-Author
+Authors
 
 Michael Ogato Backend Dev
 Prince Kibali Backend Dev
