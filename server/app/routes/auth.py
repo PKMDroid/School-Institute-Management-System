@@ -59,3 +59,30 @@ def me():
     if not user:
         return jsonify({"error": "User not found"}), 404
     return jsonify(user.to_dict()), 200
+
+@bp.post("/change-password")
+@jwt_required()
+def change_password():
+    data = request.get_json(silent=True) or {}
+
+    current = data.get("current_password")
+    new = data.get("new_password")
+
+    if not current or not new:
+        return jsonify({"error": "Current and new passwords are required"}), 400
+
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    if not user.check_password(current):
+        return jsonify({"error": "Current password is incorrect"}), 400
+
+    if len(new) < 6:
+        return jsonify({"error": "New password must be at least 6 characters"}), 400
+
+    user.set_password(new)
+    db.session.commit()
+
+    return jsonify({"message": "Password updated successfully"}), 200

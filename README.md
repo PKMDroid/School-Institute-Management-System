@@ -194,15 +194,107 @@ Code follows modular, scalable patterns
 
 ## Future Improvements
 
-Student self-view transcript
+The following features are planned to enhance functionality, scalability, and user experience:
 
-Attendance tracking
+Academic Features
 
-Class timetables
+Student Class & Course View
 
-File uploads (reports, IDs)
+Allow students to view:
 
-Deployment (Docker / Railway / Render)
+enrolled classes
+
+assigned teachers
+
+course descriptions and schedules
+
+Currently, students can view grades and transcripts but cannot directly see their class/course list.
+
+Attendance Tracking
+
+Record attendance per class and per term
+
+Student and teacher attendance views
+
+Continuous Assessment Breakdown
+
+Support multiple assessments (CATs, exams, assignments)
+
+Automatic grade aggregation
+
+Transcript Export
+
+Download transcripts as PDF
+
+Print-friendly transcript layouts
+
+User & Account Management
+
+Profile Management
+
+Edit personal details (email, phone, profile photo)
+
+Separate profile pages for students and teachers
+
+Admin User Linking UI
+
+Admin interface to link:
+
+auth users ↔ students
+
+auth users ↔ teachers
+
+Remove reliance on seed-based linking
+
+Password Reset via Email
+
+Token-based password reset
+
+Email notifications
+
+UX / Frontend
+
+Student Dashboard Enhancements
+
+Show enrolled classes
+
+Show upcoming assessments
+
+Performance trends over time
+
+Navigation Improvements
+
+Role-aware navigation menus
+
+Breadcrumbs for deep pages (e.g., Transcripts → Term → Course)
+
+Theme Support
+
+Light/Dark mode toggle
+
+Accessibility improvements
+
+Backend & Architecture
+
+Pagination & Filtering
+
+Large datasets for students, grades, and classes
+
+Search by name, admission number, or class
+
+Role-Based Permissions (Fine-Grained)
+
+Teachers restricted to only their assigned classes
+
+Students restricted to only their own academic data
+
+Audit Logs
+
+Track grade changes and administrative actions
+
+Database Upgrade
+
+Migrate from SQLite to PostgreSQL for production
 
 Author
 

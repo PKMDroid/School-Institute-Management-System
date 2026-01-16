@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import AppShell from "../components/common/AppShell";
 
 export default function Login() {
   const { login } = useAuth();
@@ -10,15 +9,28 @@ export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(e) {
     e.preventDefault();
     setErr(null);
+
+    const u = username.trim();
+    const p = password;
+
+    if (!u || !p) {
+      setErr("Please enter username and password.");
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      await login(username, password);
+      await login(u, p);
       nav("/redirect", { replace: true });
     } catch (e) {
-      setErr(e.message);
+      setErr(e?.message || "Login failed.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -30,9 +42,24 @@ export default function Login() {
         {err && <div className="error">{err}</div>}
 
         <form onSubmit={onSubmit}>
-          <input placeholder="username" value={username} onChange={(e) => setUsername(e.target.value)} />
-          <input placeholder="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <button type="submit">Login</button>
+          <input
+            placeholder="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            required
+          />
+          <input
+            placeholder="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <button type="submit" disabled={submitting}>
+            {submitting ? "Logging in..." : "Login"}
+          </button>
         </form>
 
         <p className="small" style={{ marginTop: 12 }}>

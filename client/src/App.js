@@ -52,17 +52,17 @@ export default function App() {
             <Route path="/student" element={<StudentDashboard />} />
           </Route>
 
-          {/* Shared pages (admin + teacher) */}
+          {/* Shared pages (admin + teacher only) */}
           <Route element={<ProtectedRoute allowedRoles={["admin", "teacher"]} />}>
             <Route path="/students" element={<Students />} />
             <Route path="/teachers" element={<Teachers />} />
             <Route path="/classes" element={<Classes />} />
             <Route path="/grades" element={<Grades />} />
-            <Route path="/transcripts" element={<Transcripts />} />
           </Route>
 
           {/* Authenticated (any role) */}
           <Route element={<ProtectedRoute allowedRoles={["admin", "teacher", "student"]} />}>
+            <Route path="/transcripts" element={<Transcripts />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/settings" element={<Settings />} />
           </Route>

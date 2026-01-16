@@ -5,40 +5,6 @@ from .extensions import db
 
 
 # -----------------------------
-# Auth User
-# -----------------------------
-class User(db.Model):
-    __tablename__ = "users"
-
-    id = db.Column(db.Integer, primary_key=True)
-
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=True)
-
-    password_hash = db.Column(db.String(255), nullable=False)
-
-    # roles: "admin", "teacher", "student"
-    role = db.Column(db.String(20), nullable=False, default="student")
-
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-    def set_password(self, password: str) -> None:
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password: str) -> bool:
-        return check_password_hash(self.password_hash, password)
-
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "username": self.username,
-            "email": self.email,
-            "role": self.role,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-        }
-
-
-# -----------------------------
 # School domain models
 # -----------------------------
 class Student(db.Model):
@@ -53,8 +19,8 @@ class Student(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=True)
     phone = db.Column(db.String(40), nullable=True)
 
-    year = db.Column(db.String(20), nullable=True)   # e.g., "Form 2", "Year 1"
-    stream = db.Column(db.String(20), nullable=True) # e.g., "East", "A"
+    year = db.Column(db.String(20), nullable=True)   # e.g., "Form 2"
+    stream = db.Column(db.String(20), nullable=True) # e.g., "East"
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -112,7 +78,6 @@ class Course(db.Model):
     code = db.Column(db.String(30), unique=True, nullable=False)
     name = db.Column(db.String(120), nullable=False)
 
-    # optional: who teaches it
     teacher_id = db.Column(db.Integer, db.ForeignKey("teachers.id"), nullable=True)
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -132,10 +97,6 @@ class Course(db.Model):
 
 
 class Enrollment(db.Model):
-    """
-    Join table between Student and Course.
-    Stores per-course grades too, for simplicity.
-    """
     __tablename__ = "enrollments"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -143,10 +104,10 @@ class Enrollment(db.Model):
     course_id = db.Column(db.Integer, db.ForeignKey("courses.id"), nullable=False)
 
     term = db.Column(db.String(20), nullable=True)   # e.g., "Term 1"
-    year = db.Column(db.String(20), nullable=True)   # academic year, e.g., "2026"
+    year = db.Column(db.String(20), nullable=True)   # e.g., "2026"
 
-    score = db.Column(db.Float, nullable=True)       # numeric score
-    grade = db.Column(db.String(5), nullable=True)   # letter grade
+    score = db.Column(db.Float, nullable=True)
+    grade = db.Column(db.String(5), nullable=True)
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -168,5 +129,48 @@ class Enrollment(db.Model):
             "grade": self.grade,
             "student": self.student.to_dict() if self.student else None,
             "course": self.course.to_dict() if self.course else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+# -----------------------------
+# Auth User (links to Student/Teacher)
+# -----------------------------
+class User(db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=True)
+
+    password_hash = db.Column(db.String(255), nullable=False)
+
+    # roles: "admin", "teacher", "student"
+    role = db.Column(db.String(20), nullable=False, default="student")
+
+    # Link auth users to domain entities
+    student_id = db.Column(db.Integer, db.ForeignKey("students.id"), nullable=True)
+    teacher_id = db.Column(db.Integer, db.ForeignKey("teachers.id"), nullable=True)
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    student = db.relationship("Student", foreign_keys=[student_id])
+    teacher = db.relationship("Teacher", foreign_keys=[teacher_id])
+
+    def set_password(self, password: str) -> None:
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        return check_password_hash(self.password_hash, password)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "username": self.username,
+            "email": self.email,
+            "role": self.role,
+            "student_id": self.student_id,
+            "teacher_id": self.teacher_id,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }

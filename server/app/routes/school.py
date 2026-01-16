@@ -19,9 +19,8 @@ def require_roles(*roles):
     return user, None
 
 
-# -----------------------------
 # Students
-# -----------------------------
+
 @bp.get("/students")
 @jwt_required()
 def students_list():
@@ -104,9 +103,8 @@ def students_delete(student_id):
     return jsonify({"deleted": True}), 200
 
 
-# -----------------------------
 # Teachers
-# -----------------------------
+
 @bp.get("/teachers")
 @jwt_required()
 def teachers_list():
@@ -145,9 +143,8 @@ def teachers_create():
     return jsonify(teacher.to_dict()), 201
 
 
-# -----------------------------
 # Courses (Classes)
-# -----------------------------
+
 @bp.get("/courses")
 @jwt_required()
 def courses_list():
@@ -214,10 +211,8 @@ def courses_delete(course_id):
     db.session.commit()
     return jsonify({"deleted": True}), 200
 
-
-# -----------------------------
 # Enrollments & Grades
-# -----------------------------
+
 @bp.get("/enrollments")
 @jwt_required()
 def enrollments_list():
@@ -287,16 +282,26 @@ def enrollments_delete(enrollment_id):
     db.session.commit()
     return jsonify({"deleted": True}), 200
 
-
-# -----------------------------
 # Transcripts (computed)
-# -----------------------------
+
 @bp.get("/students/<int:student_id>/transcript")
 @jwt_required()
 def student_transcript(student_id):
-    user, err = require_roles("admin", "teacher")
-    if err:
-        return err
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    # Admin/Teacher can view any student transcript
+    # Student can only view their own transcript
+    if user.role == "student":
+        if not user.student_id:
+            return jsonify({"error": "Student account is not linked to a student record."}), 400
+        if user.student_id != student_id:
+            return jsonify({"error": "Forbidden"}), 403
+
+    if user.role not in {"admin", "teacher", "student"}:
+        return jsonify({"error": "Forbidden"}), 403
 
     student = Student.query.get_or_404(student_id)
     enrollments = (
@@ -306,15 +311,14 @@ def student_transcript(student_id):
         .all()
     )
 
-    # group by (year, term)
     grouped = {}
     for e in enrollments:
         key = (e.year or "N/A", e.term or "N/A")
         grouped.setdefault(key, []).append(e.to_dict())
 
-    transcript = [
-        {"year": k[0], "term": k[1], "records": v}
-        for k, v in grouped.items()
-    ]
+    transcript = [{"year": k[0], "term": k[1], "records": v} for k, v in grouped.items()]
 
     return jsonify({"student": student.to_dict(), "transcript": transcript}), 200
+
+
+
