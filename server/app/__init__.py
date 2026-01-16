@@ -1,25 +1,29 @@
+import os
 from flask import Flask
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
-from config import config
-from app.database import init_db
+from dotenv import load_dotenv
 
-def create_app(config_name="default"):
+from .config import Config
+from .extensions import db, migrate, jwt
+from .routes import register_blueprints
+
+def create_app():
+    # Load .env if present
+    load_dotenv()
+
     app = Flask(__name__)
-    app.config.from_object(config[config_name])
-    
-    CORS(app, supports_credentials=True, origins=["http://localhost:3000"])
-    
-    init_db(app)
-    JWTManager(app)
-    
-    from app.routes import auth_routes, course_routes, enrollment_routes, grade_routes
-    app.register_blueprint(auth_routes.bp)
-    app.register_blueprint(course_routes.bp)
-    app.register_blueprint(enrollment_routes.bp)
-    app.register_blueprint(grade_routes.bp)
-    
-    from app.middleware.error_handler import register_error_handlers
-    register_error_handlers(app)
-    
+    app.config.from_object(Config)
+
+    # Extensions
+    db.init_app(app)
+    migrate.init_app(app, db)
+    jwt.init_app(app)
+
+    # CORS
+    cors_origins = app.config.get("CORS_ORIGINS", "http://localhost:3000")
+    CORS(app, resources={r"/*": {"origins": cors_origins.split(",")}}, supports_credentials=False)
+
+    # Routes
+    register_blueprints(app)
+
     return app

@@ -1,75 +1,82 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from './UserContext';
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { apiFetch } from "../api/http";
 
-const AuthContext = React.createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const [token, setToken] = useState(localStorage.getItem("token"));
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token') || null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in on mount
+  const isAuthed = !!token && !!user;
+
   useEffect(() => {
-    if (token) {
-      fetchCurrentUser();
+    let mounted = true;
+
+    async function init() {
+      try {
+        if (!token) {
+          if (mounted) {
+            setUser(null);
+            setLoading(false);
+          }
+          return;
+        }
+        const me = await apiFetch("/api/auth/me", { token });
+        if (mounted) setUser(me);
+      } catch (e) {
+        localStorage.removeItem("token");
+        if (mounted) {
+          setToken(null);
+          setUser(null);
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
     }
+
+    init();
+    return () => { mounted = false; };
   }, [token]);
 
-  const fetchCurrentUser = async () => {
-    try {
-      const response = await fetch('http://localhost:5000/api/auth/me', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setUser(data.user || data.data);
-      } else {
-        setToken(null);
-        localStorage.removeItem('token');
-      }
-    } catch (err) {
-      console.error('Failed to fetch user:', err);
-    }
-  };
+  async function login(username, password) {
+    const data = await apiFetch("/api/auth/login", {
+      method: "POST",
+      body: { username, password }
+    });
+    localStorage.setItem("token", data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }
 
-  const login = async (email, password) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
+  async function register({ username, email, password, role }) {
+    const data = await apiFetch("/api/auth/register", {
+      method: "POST",
+      body: { username, email, password, role }
+    });
+    localStorage.setItem("token", data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }
 
-      if (!response.ok) {
-        throw new Error('Invalid credentials');
-      }
-
-      const data = await response.json();
-      const newToken = data.token || data.data.token;
-      setToken(newToken);
-      setUser(data.user || data.data.user);
-      localStorage.setItem('token', newToken);
-      return true;
-    } catch (err) {
-      setError(err.message);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const logout = () => {
-    setUser(null);
+  function logout() {
+    localStorage.removeItem("token");
     setToken(null);
-    localStorage.removeItem('token');
-  };
+    setUser(null);
+  }
 
-  return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading, error }}>
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({ token, user, loading, isAuthed, login, register, logout }),
+    [token, user, loading, isAuthed]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  return ctx;
 }
