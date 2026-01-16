@@ -15,12 +15,18 @@ export const AuthProvider = ({ children }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
+
+      if (!response.ok) {
+        return false;
+      }
+
       const data = await response.json();
       setToken(data.access_token);
       setUser(data.user);
       localStorage.setItem('token', data.access_token);
       return true;
     } catch (err) {
+      console.error('Login error:', err);
       return false;
     }
   };
@@ -29,6 +35,7 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setUser(null);
     localStorage.removeItem('token');
+    window.location.href = '/';
   };
 
   return (
