@@ -4,7 +4,7 @@ import CourseCard from '../../Shared/CourseCard';
 import LoadingSpinner from '../../Shared/LoadingSpinner';
 
 export default function TeacherDashboard() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [courses, setCourses] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [students, setStudents] = useState([]);
@@ -22,7 +22,8 @@ export default function TeacherDashboard() {
       });
       if (response.ok) {
         const data = await response.json();
-        setCourses(data);
+        const myCourses = data.filter(course => course.teacher_id === user.id);
+        setCourses(myCourses);
       }
     } catch (error) {
       console.error('Error:', error);
@@ -30,21 +31,45 @@ export default function TeacherDashboard() {
     setLoading(false);
   };
 
-  const handleViewStudents = (course) => {
+  const handleViewStudents = async (course) => {
     setSelectedCourse(course);
-    // Mock students data
-    setStudents([
-      { id: 1, name: 'Alice Johnson', email: 'alice@test.com', grade: 85 },
-      { id: 2, name: 'Bob Smith', email: 'bob@test.com', grade: 92 },
-      { id: 3, name: 'Carol White', email: 'carol@test.com', grade: null }
-    ]);
+    try {
+      const response = await fetch(`http://localhost:5000/api/courses/${course.id}/enrollments`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setStudents(data);
+      }
+    } catch (error) {
+      console.error('Error fetching students:', error);
+      setStudents([]);
+    }
   };
 
-  const handleGradeSubmit = (studentId, newGrade) => {
-    setStudents(students.map(s => 
-      s.id === studentId ? { ...s, grade: newGrade } : s
-    ));
-    alert('Grade submitted successfully!');
+  const handleGradeSubmit = async (enrollmentId, newGrade) => {
+    try {
+      const response = await fetch('http://localhost:5000/api/grades', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          enrollment_id: enrollmentId,
+          grade: newGrade
+        })
+      });
+
+      if (response.ok) {
+        alert('Grade submitted successfully!');
+        handleViewStudents(selectedCourse);
+      } else {
+        alert('Failed to submit grade');
+      }
+    } catch (error) {
+      alert('Network error');
+    }
   };
 
   if (loading) return <LoadingSpinner />;
@@ -56,7 +81,6 @@ export default function TeacherDashboard() {
         Manage your courses and submit grades
       </p>
 
-      {/* Stats */}
       <div className="grid grid-2" style={{ marginBottom: '32px' }}>
         <div className="stat-card">
           <h3>{courses.length}</h3>
@@ -64,7 +88,7 @@ export default function TeacherDashboard() {
         </div>
         <div className="stat-card" style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }}>
           <h3>{students.length}</h3>
-          <p>Total Students</p>
+          <p>Enrolled Students</p>
         </div>
       </div>
 
@@ -100,49 +124,53 @@ export default function TeacherDashboard() {
             className="btn btn-secondary"
             style={{ marginBottom: '24px' }}
           >
-            ← Back to Courses
+            Back to Courses
           </button>
-
           <h2 style={{ marginBottom: '24px' }}>{selectedCourse.title} - Students</h2>
-
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Student Name</th>
-                <th>Email</th>
-                <th>Current Grade</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map(student => (
-                <tr key={student.id}>
-                  <td>{student.name}</td>
-                  <td>{student.email}</td>
-                  <td>
-                    {student.grade ? (
-                      <span className="badge badge-success">{student.grade}%</span>
-                    ) : (
-                      <span className="badge badge-warning">Not Graded</span>
-                    )}
-                  </td>
-                  <td>
-                    <button 
-                      className="btn btn-primary"
-                      onClick={() => {
-                        const grade = prompt('Enter grade (0-100):', student.grade || '');
-                        if (grade && !isNaN(grade) && grade >= 0 && grade <= 100) {
-                          handleGradeSubmit(student.id, parseInt(grade));
-                        }
-                      }}
-                    >
-                      {student.grade ? 'Update Grade' : 'Submit Grade'}
-                    </button>
-                  </td>
+          {students.length === 0 ? (
+            <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '40px' }}>
+              No students enrolled yet.
+            </p>
+          ) : (
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Email</th>
+                  <th>Current Grade</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {students.map(student => (
+                  <tr key={student.id}>
+                    <td>{student.student_name || 'N/A'}</td>
+                    <td>{student.student_email || 'N/A'}</td>
+                    <td>
+                      {student.grade ? (
+                        <span className="badge badge-success">{student.grade}%</span>
+                      ) : (
+                        <span className="badge badge-warning">Not Graded</span>
+                      )}
+                    </td>
+                    <td>
+                      <button 
+                        className="btn btn-primary"
+                        onClick={() => {
+                          const grade = prompt('Enter grade (0-100):', student.grade || '');
+                          if (grade && !isNaN(grade) && grade >= 0 && grade <= 100) {
+                            handleGradeSubmit(student.enrollment_id, parseInt(grade));
+                          }
+                        }}
+                      >
+                        {student.grade ? 'Update Grade' : 'Submit Grade'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
     </div>

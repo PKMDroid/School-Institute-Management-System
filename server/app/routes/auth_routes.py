@@ -18,7 +18,13 @@ def login():
     if not user or not user.check_password(password):
         return {"error": "Invalid credentials"}, 401
 
-    access_token = create_access_token(identity=user.id)
+    # ADD ROLE TO JWT CLAIMS
+    additional_claims = {"role": user.role}
+    access_token = create_access_token(
+        identity=user.id,
+        additional_claims=additional_claims
+    )
+    
     return jsonify({
         "user": user.to_dict(),
         "access_token": access_token

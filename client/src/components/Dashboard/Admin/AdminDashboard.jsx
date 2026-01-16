@@ -10,6 +10,12 @@ export default function AdminDashboard() {
   const [enrollments, setEnrollments] = useState([]);
   const [pendingApprovals, setPendingApprovals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showCourseForm, setShowCourseForm] = useState(false);
+  const [newCourse, setNewCourse] = useState({
+    title: '',
+    description: '',
+    department_id: 1
+  });
 
   useEffect(() => {
     fetchData();
@@ -18,43 +24,87 @@ export default function AdminDashboard() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch courses
       const coursesRes = await fetch('http://localhost:5000/api/courses', {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       });
+      
       if (coursesRes.ok) {
         const coursesData = await coursesRes.json();
+        console.log('Courses:', coursesData);
         setCourses(coursesData);
+      } else {
+        console.error('Courses fetch failed:', coursesRes.status);
       }
 
-      // Fetch enrollments
       const enrollRes = await fetch('http://localhost:5000/api/enrollments', {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       });
+      
       if (enrollRes.ok) {
         const enrollData = await enrollRes.json();
+        console.log('Enrollments:', enrollData);
         setEnrollments(enrollData);
+      } else {
+        console.error('Enrollments fetch failed:', enrollRes.status);
       }
 
-      // Mock pending approvals (you'll get this from backend later)
-      setPendingApprovals([
-        { id: 1, username: 'john_teacher', email: 'john@test.com', role: 'Teacher' },
-        { id: 2, username: 'jane_admin', email: 'jane@test.com', role: 'Admin' }
-      ]);
+      setPendingApprovals([]);
     } catch (error) {
       console.error('Error fetching data:', error);
     }
     setLoading(false);
   };
 
-  const handleApprove = (id) => {
-    setPendingApprovals(pendingApprovals.filter(p => p.id !== id));
-    alert('User approved!');
+  const handleCreateCourse = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:5000/api/courses', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(newCourse)
+      });
+      
+      if (response.ok) {
+        alert('Course created successfully!');
+        setShowCourseForm(false);
+        setNewCourse({ title: '', description: '', department_id: 1 });
+        fetchData();
+      } else {
+        const data = await response.json();
+        alert(data.error || 'Failed to create course');
+      }
+    } catch (error) {
+      alert('Network error');
+    }
   };
 
-  const handleReject = (id) => {
-    setPendingApprovals(pendingApprovals.filter(p => p.id !== id));
-    alert('User rejected!');
+  const handleDeleteCourse = async (courseId) => {
+    if (!window.confirm('Are you sure you want to delete this course?')) return;
+    
+    try {
+      const response = await fetch(`http://localhost:5000/api/courses/${courseId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      if (response.ok) {
+        alert('Course deleted successfully!');
+        fetchData();
+      } else {
+        alert('Failed to delete course');
+      }
+    } catch (error) {
+      alert('Network error');
+    }
   };
 
   if (loading) return <LoadingSpinner />;
@@ -97,10 +147,8 @@ export default function AdminDashboard() {
             background: activeTab === 'overview' ? 'var(--primary)' : 'transparent',
             color: activeTab === 'overview' ? 'white' : 'var(--text-secondary)',
             border: 'none',
-            borderBottom: activeTab === 'overview' ? '2px solid var(--primary)' : 'none',
             cursor: 'pointer',
-            fontWeight: '600',
-            marginBottom: '-2px'
+            fontWeight: '600'
           }}
         >
           Overview
@@ -119,36 +167,17 @@ export default function AdminDashboard() {
           Courses
         </button>
         <button 
-          onClick={() => setActiveTab('approvals')}
+          onClick={() => setActiveTab('enrollments')}
           style={{
             padding: '12px 24px',
-            background: activeTab === 'approvals' ? 'var(--primary)' : 'transparent',
-            color: activeTab === 'approvals' ? 'white' : 'var(--text-secondary)',
+            background: activeTab === 'enrollments' ? 'var(--primary)' : 'transparent',
+            color: activeTab === 'enrollments' ? 'white' : 'var(--text-secondary)',
             border: 'none',
             cursor: 'pointer',
-            fontWeight: '600',
-            position: 'relative'
+            fontWeight: '600'
           }}
         >
-          Pending Approvals
-          {pendingApprovals.length > 0 && (
-            <span style={{
-              position: 'absolute',
-              top: '6px',
-              right: '6px',
-              background: 'var(--error)',
-              color: 'white',
-              borderRadius: '50%',
-              width: '20px',
-              height: '20px',
-              fontSize: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              {pendingApprovals.length}
-            </span>
-          )}
+          Enrollments
         </button>
       </div>
 
@@ -158,17 +187,17 @@ export default function AdminDashboard() {
           <div className="card">
             <h3 style={{ marginBottom: '16px' }}>Recent Activity</h3>
             <div style={{ color: 'var(--text-secondary)' }}>
-              <p style={{ marginBottom: '12px' }}>📚 5 new courses added this week</p>
-              <p style={{ marginBottom: '12px' }}>✅ 23 enrollments approved</p>
-              <p style={{ marginBottom: '12px' }}>👥 {pendingApprovals.length} users pending approval</p>
+              <p style={{ marginBottom: '12px' }}>📚 {courses.length} courses available</p>
+              <p style={{ marginBottom: '12px' }}>✅ {enrollments.filter(e => e.status === 'approved').length} enrollments approved</p>
+              <p style={{ marginBottom: '12px' }}>⏳ {enrollments.filter(e => e.status === 'pending').length} enrollments pending</p>
             </div>
           </div>
           <div className="card">
             <h3 style={{ marginBottom: '16px' }}>Quick Actions</h3>
-            <button className="btn btn-primary" style={{ width: '100%', marginBottom: '12px' }}>
-              + Add New Course
+            <button className="btn btn-primary" style={{ width: '100%', marginBottom: '12px' }} onClick={() => setActiveTab('courses')}>
+              Manage Courses
             </button>
-            <button className="btn btn-secondary" style={{ width: '100%' }}>
+            <button className="btn btn-secondary" style={{ width: '100%' }} onClick={() => setActiveTab('enrollments')}>
               View All Enrollments
             </button>
           </div>
@@ -178,71 +207,97 @@ export default function AdminDashboard() {
       {/* Courses Tab */}
       {activeTab === 'courses' && (
         <div>
-          <button className="btn btn-primary" style={{ marginBottom: '24px' }}>
-            + Add New Course
+          <button 
+            className="btn btn-primary" 
+            style={{ marginBottom: '24px' }}
+            onClick={() => setShowCourseForm(!showCourseForm)}
+          >
+            {showCourseForm ? 'Cancel' : '+ Add New Course'}
           </button>
+
+          {showCourseForm && (
+            <div className="card" style={{ marginBottom: '24px' }}>
+              <h3 style={{ marginBottom: '16px' }}>Create New Course</h3>
+              <form onSubmit={handleCreateCourse}>
+                <div className="form-group">
+                  <label>Course Title</label>
+                  <input
+                    type="text"
+                    className="input"
+                    value={newCourse.title}
+                    onChange={(e) => setNewCourse({...newCourse, title: e.target.value})}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Description</label>
+                  <textarea
+                    className="input"
+                    rows="4"
+                    value={newCourse.description}
+                    onChange={(e) => setNewCourse({...newCourse, description: e.target.value})}
+                    required
+                  />
+                </div>
+                <button type="submit" className="btn btn-primary">
+                  Create Course
+                </button>
+              </form>
+            </div>
+          )}
+
           <div className="grid grid-2">
-            {courses.map(course => (
-              <CourseCard 
-                key={course.id} 
-                course={course}
-                actions={
-                  <>
-                    <button className="btn btn-secondary">Edit</button>
-                    <button className="btn btn-danger">Delete</button>
-                  </>
-                }
-              />
-            ))}
-            {courses.length === 0 && (
+            {courses.length === 0 ? (
               <p style={{ color: 'var(--text-secondary)', gridColumn: '1 / -1', textAlign: 'center', padding: '40px' }}>
                 No courses available. Create your first course!
               </p>
+            ) : (
+              courses.map(course => (
+                <CourseCard 
+                  key={course.id} 
+                  course={course}
+                  actions={
+                    <button className="btn btn-danger" onClick={() => handleDeleteCourse(course.id)}>
+                      Delete
+                    </button>
+                  }
+                />
+              ))
             )}
           </div>
         </div>
       )}
 
-      {/* Approvals Tab */}
-      {activeTab === 'approvals' && (
+      {/* Enrollments Tab */}
+      {activeTab === 'enrollments' && (
         <div className="card">
-          <h3 style={{ marginBottom: '24px' }}>Pending User Approvals</h3>
-          {pendingApprovals.length === 0 ? (
+          <h3 style={{ marginBottom: '24px' }}>All Enrollments</h3>
+          {enrollments.length === 0 ? (
             <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '40px' }}>
-              No pending approvals! 🎉
+              No enrollments yet.
             </p>
           ) : (
             <table className="table">
               <thead>
                 <tr>
-                  <th>Username</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Actions</th>
+                  <th>Student ID</th>
+                  <th>Course ID</th>
+                  <th>Status</th>
+                  <th>Grade</th>
                 </tr>
               </thead>
               <tbody>
-                {pendingApprovals.map(user => (
-                  <tr key={user.id}>
-                    <td>{user.username}</td>
-                    <td>{user.email}</td>
+                {enrollments.map(enrollment => (
+                  <tr key={enrollment.id}>
+                    <td>{enrollment.user_id}</td>
+                    <td>{enrollment.course_id}</td>
                     <td>
-                      <span className="badge badge-warning">{user.role}</span>
+                      <span className={`badge badge-${enrollment.status === 'approved' ? 'success' : 'warning'}`}>
+                        {enrollment.status}
+                      </span>
                     </td>
                     <td>
-                      <button 
-                        className="btn btn-success" 
-                        style={{ marginRight: '8px' }}
-                        onClick={() => handleApprove(user.id)}
-                      >
-                        Approve
-                      </button>
-                      <button 
-                        className="btn btn-danger"
-                        onClick={() => handleReject(user.id)}
-                      >
-                        Reject
-                      </button>
+                      {enrollment.grade ? `${enrollment.grade}%` : 'Not graded'}
                     </td>
                   </tr>
                 ))}
