@@ -1,46 +1,93 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
-const LoginPage = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const navigate = useNavigate();
+export default function Login() {
+  const { login } = useAuth();
+  const [email, setEmail] = useState('admin@test.com');
+  const [password, setPassword] = useState('password123');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    const success = await login(email, password);
     
-    console.log({ email, password });
+    if (!success) {
+      setError('Invalid email or password');
+    }
+    
+    setLoading(false);
   };
 
   return (
-    <div>
-      <h1>Login</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email:</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+    <div style={{ 
+      minHeight: '100vh', 
+      display: 'flex', 
+      alignItems: 'center', 
+      justifyContent: 'center',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+    }}>
+      <div className="card" style={{ width: '100%', maxWidth: '400px', margin: '20px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+          <h1 style={{ fontSize: '28px', marginBottom: '8px' }}>🎓 Welcome Back</h1>
+          <p style={{ color: 'var(--text-secondary)' }}>Sign in to your account</p>
         </div>
-        <div>
-          <label>Password:</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+
+        {error && (
+          <div className="alert alert-error">{error}</div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              className="input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@test.com"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              className="input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            className="btn btn-primary" 
+            style={{ width: '100%', marginTop: '8px' }}
+            disabled={loading}
+          >
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
+
+        <div style={{ 
+          marginTop: '24px', 
+          padding: '16px', 
+          background: 'var(--bg-secondary)', 
+          borderRadius: 'var(--radius-md)',
+          fontSize: '13px'
+        }}>
+          <p style={{ fontWeight: '600', marginBottom: '8px' }}>Demo Accounts:</p>
+          <p>👤 Admin: admin@test.com / password123</p>
+          <p>👤 Teacher: teacher@test.com / password123</p>
+          <p>👤 Student: student@test.com / password123</p>
         </div>
-        <button type="submit">Login</button>
-      </form>
-      <p>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
+      </div>
     </div>
   );
-};
-
-export default LoginPage;
+}
