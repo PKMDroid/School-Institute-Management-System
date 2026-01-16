@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/UserContext';
 import gradeService from '../../services/gradeService';
-// GradesView.js - View for students to see their grades
+
 export default  
 function GradesView() {
   const { user, token } = useAuth();
@@ -21,7 +21,6 @@ function GradesView() {
       const gradesData = data.data || data;
       setGrades(gradesData);
 
-      // Calculate average
       const validGrades = gradesData.filter(g => g.grade !== null);
       if (validGrades.length > 0) {
         const avg = validGrades.reduce((sum, g) => sum + g.grade, 0) / validGrades.length;

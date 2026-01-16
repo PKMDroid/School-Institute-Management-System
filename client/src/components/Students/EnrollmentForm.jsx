@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/UserContext';
-// EnrollmentForm.js - Formik validation for course enrollment
+
 function EnrollmentForm({ course, onEnroll, onCancel, loading }) {
   const [error, setError] = useState('');
   const [agreed, setAgreed] = useState(false);

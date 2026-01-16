@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from './UserContext';
 
-// AuthContext.js
 const AuthContext = React.createContext();
 
 export function AuthProvider({ children }) {
@@ -10,7 +9,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Check if user is logged in on mount
+  
   useEffect(() => {
     if (token) {
       fetchCurrentUser();

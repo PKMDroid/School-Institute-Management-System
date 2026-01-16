@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/UserContext';
 import TeacherCourseList from './TeacherCourseList';
 import CourseStudents from './CourseStudents';
-// TeacherDashboard.js - Main teacher view
+
 function TeacherDashboard() {
   const { user } = useAuth();
   const [selectedCourseId, setSelectedCourseId] = useState(null);

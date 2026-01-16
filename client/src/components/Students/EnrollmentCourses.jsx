@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/UserContext';
 import enrollmentService from '../../services/enrollmentService';
 import styles from '../../styles/components/Students/EnrollmentCoursesStyles';
-// EnrollmentCourses.jsx - View for students to see their enrolled courses
+
 export default
 function EnrolledCourses() {
   const { user, token } = useAuth();

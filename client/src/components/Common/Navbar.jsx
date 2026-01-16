@@ -1,7 +1,7 @@
 import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/UserContext'
 import styles from '../../styles/components/Common/NavbarStyles';
-// Navbar.jsx - Navigation bar component
+
 export default
 function Navbar({ currentRoute, onLogout, user }) {
   const getDashboardLink = () => {
@@ -35,7 +35,7 @@ function Navbar({ currentRoute, onLogout, user }) {
   );
 }
 
-// NavLink component
+
 function NavLink({ href, label }) {
   return (
     <a href={href} style={styles.navLink}>

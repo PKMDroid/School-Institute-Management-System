@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/UserContext';
 import enrollmentService from '../../services/enrollmentService';
-// EnrolledCourses.js - List of courses the student is enrolled in
+
 export default
 function EnrolledCourses() {
   const { user, token } = useAuth();

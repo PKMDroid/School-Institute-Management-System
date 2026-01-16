@@ -7,7 +7,7 @@ import GradesView from './GradesView';
 import enrollmentService from '../../services/enrollmentService';
 import styles from '../../styles/components/Students/StudentDashboardStyles';
 
-// StudentDashboard.js - Main student view
+
 function StudentDashboard() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('available');

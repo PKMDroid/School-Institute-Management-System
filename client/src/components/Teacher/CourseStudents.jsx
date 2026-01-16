@@ -3,7 +3,7 @@ import { useAuth } from '../../context/UserContext';
 import courseService from '../../services/courseService';
 import gradeService from '../../services/gradeService';
 import GradeForm from './GradeForm';
-// CourseStudents.js - Display and manage student grades
+
 function CourseStudents({ courseId, courseName, onBack }) {
   const { token } = useAuth();
   const [students, setStudents] = useState([]);
