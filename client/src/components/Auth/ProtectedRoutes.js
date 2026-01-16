@@ -1,8 +1,23 @@
-import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { useContext } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext"; // adjust if needed
 
-const ProtectedRoutes = ({ children, isAuthenticated }) => {
-  return isAuthenticated ? children : <Navigate to="/login" />;
-};
+export default function ProtectedRoute({ children, roles }) {
+  const { isAuthenticated, user } = useContext(AuthContext);
+  const location = useLocation();
 
-export default ProtectedRoutes;
+  // Not logged in -> send to login
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  // Logged in but role not allowed -> send to role router
+  if (roles?.length) {
+    const role = user?.role;
+    if (!role || !roles.includes(role)) {
+      return <Navigate to="/dashboard" replace />;
+    }
+  }
+
+  return children;
+}

@@ -1,21 +1,10 @@
-<<<<<<< HEAD
+# Node
 node_modules/
-=======
+
 # Python
+venv/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
 
-# Virtual environment
-venv/
+# Env files
 .env
-
-# Flask / databases
-instance/
-*.db
-
-# OS
-.DS_Store
-
->>>>>>> 98c835f4c3d4921cd95502480bae35f0a3bc3ed1

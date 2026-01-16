@@ -1,31 +1,52 @@
-from config import create_app, db
-from models import User, Department, Course
+from app import create_app
+from app.database import db
+from app.models import User, Course, Department
 
-app = create_app()
 
-with app.app_context():
-    db.drop_all()
-    db.create_all()
-    
-    admin = User(username="admin123", role="admin")
-    admin.set_password("adminpass")
+def seed():
+    app = create_app()
 
-    teacher = User(username="teacher123", role="teacher")
-    teacher.set_password("teacherpass")
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
 
-    student = User(username="student123", role="student")
-    student.set_password("studentpass")
+        admin = User(
+            email="admin@example.com",
+            role="admin"
+        )
+        admin.set_password("adminpass")
 
-    
-    eng = Department(name="Engineering")
-    
-    python = Course(
-        title="Python Basics",
-        description="Intro to Python",
-        department=eng
-    )
-    
-    db.session.add_all([admin, teacher, student, eng, python])
-    db.session.commit()
-    
-    print("Database seeded successfully")
+        teacher = User(
+            email="teacher@example.com",
+            role="teacher"
+        )
+        teacher.set_password("teacherpass")
+
+        student = User(
+            email="student@example.com",
+            role="student"
+        )
+        student.set_password("studentpass")
+
+        eng = Department(name="Engineering")
+
+        python_course = Course(
+            title="Python Basics",
+            description="Intro to Python",
+            department=eng,
+        )
+
+        db.session.add_all([
+            admin,
+            teacher,
+            student,
+            eng,
+            python_course
+        ])
+        db.session.commit()
+
+        print("Database seeded successfully")
+
+
+if __name__ == "__main__":
+    seed()

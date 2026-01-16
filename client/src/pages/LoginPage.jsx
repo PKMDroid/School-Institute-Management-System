@@ -1,41 +1,56 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
 const LoginPage = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const { login, loading, error } = useContext(AuthContext);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    console.log({ email, password });
+    const ok = await login(email, password);
+    if (ok) navigate("/");
   };
 
   return (
-    <div>
+    <div className="container">
       <h1>Login</h1>
-      <form onSubmit={handleSubmit}>
+
+      {error && <p className="error">{error}</p>}
+
+      <form onSubmit={handleSubmit} className="form">
         <div>
           <label>Email:</label>
           <input
+            className="input"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            autoComplete="email"
           />
         </div>
+
         <div>
           <label>Password:</label>
           <input
+            className="input"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            autoComplete="current-password"
           />
         </div>
-        <button type="submit">Login</button>
+
+        <button className="primary-btn" type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
       </form>
+
       <p>
         Don't have an account? <Link to="/register">Register</Link>
       </p>
