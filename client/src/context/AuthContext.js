@@ -7,35 +7,6 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token') || null);
-<<<<<<< HEAD
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  
-  useEffect(() => {
-    if (token) {
-      fetchCurrentUser();
-    }
-  }, [token]);
-
-  const fetchCurrentUser = async () => {
-    try {
-      const response = await fetch('http://localhost:5000/api/auth/me', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setUser(data.user || data.data);
-      } else {
-        setToken(null);
-        localStorage.removeItem('token');
-      }
-    } catch (err) {
-      console.error('Failed to fetch user:', err);
-    }
-  };
-=======
->>>>>>> Prince
 
   const login = async (email, password) => {
     try {
@@ -72,8 +43,6 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-<<<<<<< HEAD
-}
-=======
+
 };
->>>>>>> Prince
+

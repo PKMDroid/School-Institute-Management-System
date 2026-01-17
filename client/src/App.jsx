@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-import { useState, useEffect } from "react";
-import "./App.css";
-import { AuthProvider, useAuth } from "./context/AuthContext";
-=======
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LandingPage from './pages/LandingPage';
@@ -13,19 +8,18 @@ import AdminDashboard from './components/Dashboard/Admin/AdminDashboard';
 import TeacherDashboard from './components/Dashboard/Teacher/TeacherDashboard';
 import StudentDashboard from './components/Dashboard/Student/StudentDashboard';
 import './App.css';
->>>>>>> Prince
 
-// ==================== ADMIN COMPONENTS ====================
+
 import EnrollmentRequests from "./components/Admin/EnrollmentRequests";
 import AdminDashboard from "./components/Admin/AdminDashboard";
 
-// ==================== TEACHER COMPONENTS ====================
+
 import TeacherDashboard from "./components/Teacher/TeacherDashboard";
 
-// ==================== STUDENT COMPONENTS ====================
+
 import StudentDashboard from "./components/Student/StudentDashboard";
 
-// ==================== LOGIN FORM ====================
+
 function LoginForm({ onSubmit, loading, error }) {
   const [email, setEmail] = useState("admin@test.com");
   const [password, setPassword] = useState("password123");
@@ -144,7 +138,7 @@ function LoginForm({ onSubmit, loading, error }) {
   );
 }
 
-// ==================== NAVBAR ====================
+
 function Navbar({ user, onLogout }) {
   if (!user) return null;
 
@@ -165,7 +159,7 @@ function Navbar({ user, onLogout }) {
   );
 }
 
-// ==================== LOADING SPINNER ====================
+
 function LoadingSpinner({ message = "Loading..." }) {
   return (
     <div className="spinner-container">
@@ -175,7 +169,7 @@ function LoadingSpinner({ message = "Loading..." }) {
   );
 }
 
-// ==================== MAIN APP ====================
+
 function App() {
   return (
     <AuthProvider>
@@ -192,56 +186,6 @@ function App() {
   );
 }
 
-<<<<<<< HEAD
-function DemoApp() {
-  const { user, token, login, logout, loading, error } = useAuth();
-  const [currentRoute, setCurrentRoute] = useState("/");
-
-  // Auto-redirect based on user role after login
-  useEffect(() => {
-    if (token && user) {
-      setCurrentRoute(`/${user.role}`);
-    } else {
-      setCurrentRoute("/");
-    }
-  }, [token, user]);
-
-  const handleLogout = () => {
-    logout();
-    setCurrentRoute("/");
-  };
-
-  // Not logged in - show login page
-  if (!token || !user) {
-    return <LoginForm onSubmit={login} loading={loading} error={error} />;
-  }
-
-  // Render appropriate dashboard based on role
-  const renderDashboard = () => {
-    switch (user.role) {
-      case "admin":
-        return <AdminDashboard />;
-      case "teacher":
-        return <TeacherDashboard />;
-      case "student":
-        return <StudentDashboard />;
-      default:
-        return <div className="container"><p>Role not recognized</p></div>;
-    }
-  };
-
-  return (
-    <div className="app-container">
-      <Navbar user={user} onLogout={handleLogout} />
-      <div className="container">
-        {renderDashboard()}
-      </div>
-    </div>
-  );
-}
-
-export default App;
-=======
 function ProtectedRoute({ children }) {
   const { token } = useAuth();
   
@@ -280,4 +224,3 @@ function DashboardRouter() {
 }
 
 export default App;
->>>>>>> Prince
