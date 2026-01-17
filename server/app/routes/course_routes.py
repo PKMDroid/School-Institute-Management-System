@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, get_jwt
 from app.models.course import Course
 from app.database import db
 from app.utils.decorators import require_role
@@ -23,8 +23,22 @@ def create_course():
 @bp.get("")
 @jwt_required()
 def get_courses():
-    courses = Course.query.all()
-    return jsonify([course.to_dict() for course in courses])
+    try:
+        print("=== GET COURSES DEBUG ===")
+        claims = get_jwt()
+        print(f"JWT Claims: {claims}")
+        
+        courses = Course.query.all()
+        print(f"Found {len(courses)} courses")
+        
+        result = [course.to_dict() for course in courses]
+        print(f"Returning {len(result)} courses")
+        return jsonify(result)
+    except Exception as e:
+        print(f"ERROR in get_courses: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
 
 @bp.get("/<int:id>")
 @jwt_required()

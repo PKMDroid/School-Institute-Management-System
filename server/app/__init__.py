@@ -16,6 +16,23 @@ def create_app(config_name="default"):
     bcrypt.init_app(app)
     JWTManager(app)
     
+    JWTManager(app)
+    
+    # Add JWT error handlers
+    from flask_jwt_extended.exceptions import JWTExtendedException
+    
+    @app.errorhandler(JWTExtendedException)
+    def handle_jwt_error(e):
+        print(f"JWT ERROR: {e}")
+        return jsonify({"error": str(e)}), 422
+    
+    @app.errorhandler(Exception)
+    def handle_general_error(e):
+        print(f"GENERAL ERROR: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+    
     @app.route("/")
     def index():
         return {"status": "ok", "message": "School Institute Management API is running"}

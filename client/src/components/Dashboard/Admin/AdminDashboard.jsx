@@ -123,7 +123,7 @@ export default function AdminDashboard() {
           <p>Total Courses</p>
         </div>
         <div className="stat-card" style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }}>
-          <h3>{enrollments.length}</h3>
+          <h3>{enrollments.filter(e => e.status === 'approved').length}</h3>
           <p>Active Enrollments</p>
         </div>
         <div className="stat-card" style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' }}>
