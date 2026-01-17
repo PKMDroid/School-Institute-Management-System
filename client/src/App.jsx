@@ -8,17 +8,7 @@ import AdminDashboard from './components/Dashboard/Admin/AdminDashboard';
 import TeacherDashboard from './components/Dashboard/Teacher/TeacherDashboard';
 import StudentDashboard from './components/Dashboard/Student/StudentDashboard';
 import './App.css';
-
-
 import EnrollmentRequests from "./components/Admin/EnrollmentRequests";
-import AdminDashboard from "./components/Admin/AdminDashboard";
-
-
-import TeacherDashboard from "./components/Teacher/TeacherDashboard";
-
-
-import StudentDashboard from "./components/Student/StudentDashboard";
-
 
 function LoginForm({ onSubmit, loading, error }) {
   const [email, setEmail] = useState("admin@test.com");
