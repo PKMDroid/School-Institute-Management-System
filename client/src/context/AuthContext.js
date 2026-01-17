@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from './UserContext';
+import React, { useState, createContext, useContext } from 'react';
 
-const AuthContext = React.createContext();
+const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
+export const useAuth = () => useContext(AuthContext);
+
+export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token') || null);
+<<<<<<< HEAD
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -32,10 +34,10 @@ export function AuthProvider({ children }) {
       console.error('Failed to fetch user:', err);
     }
   };
+=======
+>>>>>>> Prince
 
   const login = async (email, password) => {
-    setLoading(true);
-    setError(null);
     try {
       const response = await fetch('http://localhost:5000/api/auth/login', {
         method: 'POST',
@@ -44,32 +46,34 @@ export function AuthProvider({ children }) {
       });
 
       if (!response.ok) {
-        throw new Error('Invalid credentials');
+        return false;
       }
 
       const data = await response.json();
-      const newToken = data.token || data.data.token;
-      setToken(newToken);
-      setUser(data.user || data.data.user);
-      localStorage.setItem('token', newToken);
+      setToken(data.access_token);
+      setUser(data.user);
+      localStorage.setItem('token', data.access_token);
       return true;
     } catch (err) {
-      setError(err.message);
+      console.error('Login error:', err);
       return false;
-    } finally {
-      setLoading(false);
     }
   };
 
   const logout = () => {
-    setUser(null);
     setToken(null);
+    setUser(null);
     localStorage.removeItem('token');
+    window.location.href = '/';
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading, error }}>
+    <AuthContext.Provider value={{ user, token, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
+<<<<<<< HEAD
 }
+=======
+};
+>>>>>>> Prince

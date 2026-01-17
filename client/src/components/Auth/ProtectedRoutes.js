@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 function ProtectedRoute({ children, requiredRole }) {
   const { user, token } = useAuth();
 
@@ -11,3 +12,13 @@ function ProtectedRoute({ children, requiredRole }) {
 
   return children;
 }
+=======
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+
+const ProtectedRoutes = ({ children, isAuthenticated }) => {
+  return isAuthenticated ? children : <Navigate to="/login" />;
+};
+
+export default ProtectedRoutes;
+>>>>>>> Prince

@@ -57,3 +57,4 @@ export const enrollmentService = {
     return response.json();
   }
 };
+export default enrollmentService;
