@@ -39,13 +39,13 @@ export default function Register() {
 
       if (response.ok) {
         if (formData.role === 'Student') {
-          // Auto-login students
+          
           const loginSuccess = await login(formData.email, formData.password);
           if (loginSuccess) {
             navigate('/dashboard');
           }
         } else {
-          // Teacher/Admin need approval
+          
           setSuccess(`Registration successful! Your ${formData.role} account is pending admin approval. You'll receive an email once approved.`);
           setTimeout(() => navigate('/login'), 3000);
         }

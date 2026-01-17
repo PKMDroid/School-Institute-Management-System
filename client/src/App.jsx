@@ -25,7 +25,6 @@ function App() {
   );
 }
 
-// Protected Route - only logged in users
 function ProtectedRoute({ children }) {
   const { token } = useAuth();
   
@@ -43,7 +42,6 @@ function ProtectedRoute({ children }) {
   );
 }
 
-// Public Route - redirect if already logged in
 function PublicRoute({ children }) {
   const { token } = useAuth();
   
@@ -54,7 +52,6 @@ function PublicRoute({ children }) {
   return children;
 }
 
-// Dashboard Router - shows correct dashboard based on role
 function DashboardRouter() {
   const { user } = useAuth();
   

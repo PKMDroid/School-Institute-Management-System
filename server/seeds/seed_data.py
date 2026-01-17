@@ -3,7 +3,7 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 def seed_database():
-    # IMPORTS INSIDE THE FUNCTION
+    
     from app import create_app
     from app.database import db
     from app.models import User, Course, Department, Enrollment

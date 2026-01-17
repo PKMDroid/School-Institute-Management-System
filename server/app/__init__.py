@@ -10,7 +10,6 @@ def create_app(config_name="default"):
     
     CORS(app, supports_credentials=True, origins=["http://localhost:3000"])
     
-    # Init extensions
     db.init_app(app)
     migrate.init_app(app, db)
     bcrypt.init_app(app)
@@ -18,7 +17,6 @@ def create_app(config_name="default"):
     
     JWTManager(app)
     
-    # Add JWT error handlers
     from flask_jwt_extended.exceptions import JWTExtendedException
     
     @app.errorhandler(JWTExtendedException)
